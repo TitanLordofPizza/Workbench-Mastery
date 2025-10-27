@@ -123,6 +123,24 @@ namespace Mastery.Workbench.Settings
 
             standard.CheckboxLabeled("Workbench_Mastery_Tab_Settings".Translate(), ref TabActive, "Workbench_Mastery_Tab_Description_Settings".Translate());
 
+            if (standard.ButtonText("Workbench_Mastery_Enable_All_Settings".Translate()))
+            {
+                foreach (var config_key in Configs.Keys)
+                {
+                    Configs[config_key].IsEnabled = true;
+                }
+            }
+
+            if (standard.ButtonText("Workbench_Mastery_Disable_All_Settings".Translate()))
+            {
+                foreach (var config_key in Configs.Keys)
+                {
+                    Configs[config_key].IsEnabled = false;
+                }
+            }
+
+            standard.GapLine(30);
+
             search = standard.TextEntryLabeled("Workbench_Mastery_Searchbar_Settings".Translate(), search);
 
             standard.End();
@@ -141,11 +159,6 @@ namespace Mastery.Workbench.Settings
                     if (isCollapsed[isCollapsedKey] == false)
                     {
                         viewRect.height += UIUtility.smallUISpacing;
-
-                        if (isCollapsedKey != baseExtensionName)
-                        {
-                            viewRect.height += Text.CalcHeight("Workbench_Mastery_IsIgnored_Settings".Translate(), standard.ColumnWidth);
-                        }
 
                         viewRect.height += (UtilityCurve.UIHeight + UIUtility.smallUISpacing) * 4;
 
@@ -192,13 +205,19 @@ namespace Mastery.Workbench.Settings
 
         public void MasteryItem(Listing_Standard standard, string key)
         {
+            bool foldoutIsCollapsed = isCollapsed[key];
+
             if (key != baseExtensionName)
             {
                 standard.GapLine(UIUtility.mediumUISpacing);
+
+                UIUtility.Foldout_Checkbox(standard, cachedNames[key], "", ref foldoutIsCollapsed, ref Configs[key].IsEnabled);
+            }
+            else
+            {
+                UIUtility.Foldout(standard, cachedNames[key], ref foldoutIsCollapsed);
             }
 
-            bool foldoutIsCollapsed = isCollapsed[key];
-            UIUtility.Foldout(standard, cachedNames[key], ref foldoutIsCollapsed);
             isCollapsed[key] = foldoutIsCollapsed;
 
             standard.verticalSpacing = UIUtility.smallUISpacing;
@@ -223,11 +242,6 @@ namespace Mastery.Workbench.Settings
                 var masteryConfig = (key == baseExtensionName ? ExtensionBase : GetConfig(key));
 
                 var active = key != baseExtensionName && Configs[key].Override;
-
-                if (key != baseExtensionName)
-                {
-                    standard.CheckboxLabeled("Workbench_Mastery_IsIgnored_Settings".Translate(), ref masteryConfig.isIgnored);
-                }
 
                 var options = new List<string> 
                 { 
