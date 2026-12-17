@@ -10,6 +10,7 @@ namespace Mastery.Workbench.Data.StatParts
         public override void TransformValue(StatRequest req, ref float val)
         {
             pawn = null;
+
             if (req.HasThing == true && req.Thing.Map != null && req.Thing.Faction != null)
             {
                 req.Thing.Map.reservationManager.TryGetReserver(req.Thing, req.Thing.Faction, out pawn);

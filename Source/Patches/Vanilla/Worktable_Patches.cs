@@ -11,25 +11,24 @@ namespace Mastery.Workbench.Patches.Vanilla
     {
         public static void Postfix(Toil __result)
         {
-            if (Workbench_Settings.Instance.Active) //Is Mastery Enabled
+            if (!Workbench_Settings.Instance.Active) return; //Is Mastery Disabled?
+
+            var originalTick = __result.tickIntervalAction;
+
+            __result.tickIntervalAction = (int delta) =>
             {
-                var originalTick = __result.tickIntervalAction;
+                var pawn = __result.actor;
 
-                __result.tickIntervalAction = (int delta) =>
+                var driver = pawn.jobs.curDriver as JobDriver_DoBill;
+                var worktable = driver.BillGiver as Building_WorkTable;
+
+                originalTick?.Invoke(delta);
+
+                if (driver.workLeft <= 0)
                 {
-                    var pawn = __result.actor;
-
-                    var driver = pawn.jobs.curDriver as JobDriver_DoBill;
-                    var worktable = driver.BillGiver as Building_WorkTable;
-
-                    originalTick?.Invoke(delta);
-
-                    if (driver.workLeft <= 0)
-                    {
-                        pawn.GetComp<Level_Comp_Manager>().ActionEvent("Workbench", worktable.def);
-                    }
-                };
-            }
+                    pawn.GetComp<Level_Comp_Manager>().ActionEvent("Workbench", worktable.def);
+                }
+            };
         }
     }
 }

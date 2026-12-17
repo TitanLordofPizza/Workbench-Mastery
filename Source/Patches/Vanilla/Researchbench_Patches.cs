@@ -15,36 +15,34 @@ namespace Mastery.Workbench.Patches.Vanilla
     {
         public static void Postfix(JobDriver_Research __instance, ref IEnumerable<Toil> __result)
         {
-            if (Workbench_Settings.Instance.Active) //Is Mastery Enabled
+            if (!Workbench_Settings.Instance.Active) return; //Is Mastery Disabled?
+
+            var toils = __result.ToList();
+
+            for (int i = 0; i < toils.Count; i++)
             {
-                var toils = __result.ToList();
+                var toil = toils[i];
 
-                for (int i = 0; i < toils.Count; i++)
+                if (toil.tickIntervalAction is null) continue;
+
+                var originalTick = toil.tickIntervalAction;
+
+                toil.tickIntervalAction = delta =>
                 {
-                    var toil = toils[i];
+                    var project = Find.ResearchManager.GetProject();
 
-                    if (toil.tickIntervalAction != null)
+                    originalTick?.Invoke(delta);
+
+                    if (Find.ResearchManager.GetProgress(project) >= project.baseCost)
                     {
-                        var originalTick = toil.tickIntervalAction;
-
-                        toil.tickIntervalAction = (int delta) =>
-                        {
-                            var project = Find.ResearchManager.GetProject();
-
-                            originalTick?.Invoke(delta);
-
-                            if (Find.ResearchManager.GetProgress(project) >= project.baseCost)
-                            {
-                                toil.actor.GetComp<Level_Comp_Manager>().ActionEvent("Workbench", __instance.job.targetA.Thing.def);
-                            }
-                        };
-
-                        break;
+                        toil.actor.GetComp<Level_Comp_Manager>().ActionEvent("Workbench", __instance.job.targetA.Thing.def);
                     }
-                }
+                };
 
-                __result = toils;
+                break;
             }
+
+            __result = toils;
         }
     }
 }

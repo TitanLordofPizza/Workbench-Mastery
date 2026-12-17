@@ -7,10 +7,11 @@ using Verse;
 
 using HarmonyLib;
 
-using Mastery.Core.Data.Level_Framework.Comps;
 using Mastery.Core.Data.Level_Framework.Extensions;
+using Mastery.Core.Data.Level_Framework.Comps;
 
 using Mastery.Workbench.Data;
+
 using Mastery.Workbench.Settings;
 
 using Mastery.Workbench.Patches.Vanilla;

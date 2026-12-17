@@ -152,30 +152,29 @@ namespace Mastery.Workbench.Settings
 
             foreach (var isCollapsedKey in isCollapsed.Keys) //Calculate List Height.
             {
-                if (cachedNames[isCollapsedKey].IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0)
+                if (cachedNames[isCollapsedKey].IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0) continue;
+
+                viewRect.height += Text.CalcHeight(cachedNames[isCollapsedKey], standard.ColumnWidth);
+
+                if (isCollapsed[isCollapsedKey] == false)
                 {
-                    viewRect.height += Text.CalcHeight(cachedNames[isCollapsedKey], standard.ColumnWidth);
+                    viewRect.height += UIUtility.smallUISpacing;
 
-                    if (isCollapsed[isCollapsedKey] == false)
-                    {
-                        viewRect.height += UIUtility.smallUISpacing;
+                    viewRect.height += (UtilityCurve.UIHeight + UIUtility.smallUISpacing) * 4;
 
-                        viewRect.height += (UtilityCurve.UIHeight + UIUtility.smallUISpacing) * 4;
+                    viewRect.height += Text.CalcHeight("Workbench_Mastery_TitleCurve_Settings".Translate(), standard.ColumnWidth);
+                    viewRect.height += Text.CalcHeight("Workbench_Mastery_ExpCurve_Settings".Translate(), standard.ColumnWidth);
 
-                        viewRect.height += Text.CalcHeight("Workbench_Mastery_TitleCurve_Settings".Translate(), standard.ColumnWidth);
-                        viewRect.height += Text.CalcHeight("Workbench_Mastery_ExpCurve_Settings".Translate(), standard.ColumnWidth);
+                    viewRect.height += Text.CalcHeight("Workbench_Mastery_WorkSpeedCurve_Settings".Translate(), standard.ColumnWidth);
+                    viewRect.height += Text.CalcHeight("Workbench_Mastery_WorkSpeedType_Settings".Translate(), standard.ColumnWidth);
 
-                        viewRect.height += Text.CalcHeight("Workbench_Mastery_WorkSpeedCurve_Settings".Translate(), standard.ColumnWidth);
-                        viewRect.height += Text.CalcHeight("Workbench_Mastery_WorkSpeedType_Settings".Translate(), standard.ColumnWidth);
+                    viewRect.height += Text.CalcHeight("Workbench_Mastery_EfficiencyCurve_Settings".Translate(), standard.ColumnWidth);
+                    viewRect.height += Text.CalcHeight("Workbench_Mastery_EfficiencyType_Settings".Translate(), standard.ColumnWidth);
+                }
 
-                        viewRect.height += Text.CalcHeight("Workbench_Mastery_EfficiencyCurve_Settings".Translate(), standard.ColumnWidth);
-                        viewRect.height += Text.CalcHeight("Workbench_Mastery_EfficiencyType_Settings".Translate(), standard.ColumnWidth);
-                    }
-
-                    if (isCollapsedKey != baseExtensionName)
-                    {
-                        viewRect.height += UIUtility.mediumUISpacing + Text.CalcHeight("Workbench_Mastery_Override_Settings".Translate(), standard.ColumnWidth) + UIUtility.smallUISpacing;
-                    }
+                if (isCollapsedKey != baseExtensionName)
+                {
+                    viewRect.height += UIUtility.mediumUISpacing + Text.CalcHeight("Workbench_Mastery_Override_Settings".Translate(), standard.ColumnWidth) + UIUtility.smallUISpacing;
                 }
             }
 
@@ -237,41 +236,40 @@ namespace Mastery.Workbench.Settings
                 }
             }
 
-            if (isCollapsed[key] == false)
+            if (isCollapsed[key]) return;
+
+            var masteryConfig = (key == baseExtensionName ? ExtensionBase : GetConfig(key));
+
+            var active = key != baseExtensionName && Configs[key].Override;
+
+            var options = new List<string>
             {
-                var masteryConfig = (key == baseExtensionName ? ExtensionBase : GetConfig(key));
+                "Mastery_Core_Additive".Translate(),
+                "Mastery_Core_Subtractive".Translate(),
+                "Mastery_Core_Multiplicative".Translate(),
+                "Mastery_Core_Divisive".Translate()
+            };
 
-                var active = key != baseExtensionName && Configs[key].Override;
+            masteryConfig.TitleCurve.Editor(standard, "Workbench_Mastery_TitleCurve_Settings".Translate(), active: active);
+            masteryConfig.ExpCurve.Editor(standard, "Workbench_Mastery_ExpCurve_Settings".Translate(), active: active);
 
-                var options = new List<string> 
-                { 
-                    "Mastery_Core_Additive".Translate(),
-                    "Mastery_Core_Subtractive".Translate(),
-                    "Mastery_Core_Multiplicative".Translate(),
-                    "Mastery_Core_Divisive".Translate()
-                };
-
-                masteryConfig.TitleCurve.Editor(standard, "Workbench_Mastery_TitleCurve_Settings".Translate(), active: active);
-                masteryConfig.ExpCurve.Editor(standard, "Workbench_Mastery_ExpCurve_Settings".Translate(), active: active);
-
-                masteryConfig.workSpeedCurve.Editor(standard, "Workbench_Mastery_WorkSpeedCurve_Settings".Translate(), active: active);
-                UIUtility.Dropdown(standard, "Workbench_Mastery_WorkSpeedType_Settings".Translate(), (int)masteryConfig.workSpeedType, options, selected =>
+            masteryConfig.workSpeedCurve.Editor(standard, "Workbench_Mastery_WorkSpeedCurve_Settings".Translate(), active: active);
+            UIUtility.Dropdown(standard, "Workbench_Mastery_WorkSpeedType_Settings".Translate(), (int)masteryConfig.workSpeedType, options, selected =>
+            {
+                if (active == true)
                 {
-                    if (active == true)
-                    {
-                        masteryConfig.workSpeedType = (OperationType)selected;
-                    }
-                });
+                    masteryConfig.workSpeedType = (OperationType)selected;
+                }
+            });
 
-                masteryConfig.workEfficiencyCurve.Editor(standard, "Workbench_Mastery_EfficiencyCurve_Settings".Translate(), active: active);
-                UIUtility.Dropdown(standard, "Workbench_Mastery_EfficiencyType_Settings".Translate(), (int)masteryConfig.workEfficiencyType, options, selected =>
+            masteryConfig.workEfficiencyCurve.Editor(standard, "Workbench_Mastery_EfficiencyCurve_Settings".Translate(), active: active);
+            UIUtility.Dropdown(standard, "Workbench_Mastery_EfficiencyType_Settings".Translate(), (int)masteryConfig.workEfficiencyType, options, selected =>
+            {
+                if (active == true)
                 {
-                    if (active == true)
-                    {
-                        masteryConfig.workEfficiencyType = (OperationType)selected;
-                    }
-                });
-            }
+                    masteryConfig.workEfficiencyType = (OperationType)selected;
+                }
+            });
         }
 
         #endregion

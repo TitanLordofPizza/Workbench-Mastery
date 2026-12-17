@@ -35,7 +35,7 @@ namespace Mastery.Workbench.Data
             target.workEfficiencyType = workEfficiencyType;
         }
 
-        public Workbench_Mastery_Extension Duplicate()
+        public new Workbench_Mastery_Extension Duplicate()
         {
             var duplicate = new Workbench_Mastery_Extension();
 
